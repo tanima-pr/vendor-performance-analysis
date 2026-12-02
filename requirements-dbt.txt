@@ -1,0 +1,7 @@
+# For the v2 warehouse in dbt_vendor/ and the scripts in scripts/
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+pandas==3.0.6
+pyarrow==26.0.0
+awscli

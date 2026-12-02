@@ -5,6 +5,9 @@ name: CI
 #                 reconciliation, and streaming-vs-batch totals (on generated sample data)
 #   2. PySpark  - run the full job on sample data and check reconciliation
 #   3. Scala    - run the Scala version of the job in spark-shell
+#   4. dbt      - v2 warehouse on synthetic data: day-by-day loads, rerun adds 0 rows,
+#                 Type 2 price history, and a broken file must fail the build
+#   5. Airflow  - the DAG imports cleanly and has the expected tasks
 on:
   push:
     branches: [main]
@@ -42,3 +45,45 @@ jobs:
         with:
           name: run-metrics
           path: spark/output/run_metrics.json
+
+  dbt-warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dbt.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dbt.txt
+      - name: Build and test the warehouse on synthetic data
+        run: bash dbt_vendor/ci/run_ci.sh
+
+  airflow-dag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Airflow
+        run: |
+          pip install "apache-airflow==3.4.0" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt"
+      - name: DAG imports cleanly and has the expected tasks
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+        run: |
+          python - <<'EOF'
+          from airflow.models import DagBag
+          bag = DagBag(dag_folder="orchestration/dags")
+          assert not bag.import_errors, bag.import_errors
+          dag = bag.dags.get("vendor_pipeline")   # parsed DAGs only; no metadata database needed
+          assert dag is not None, "vendor_pipeline not found"
+          assert sorted(dag.task_ids) == ["check_landing", "dbt_build", "land_day"], dag.task_ids
+          assert dag.max_active_runs == 1
+          print("vendor_pipeline OK:", dag.task_ids)
+          EOF

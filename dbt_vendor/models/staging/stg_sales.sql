@@ -7,7 +7,7 @@ select
     cast(Brand as integer)                                  as brand_id,
     trim(Description)                                       as product_description,
     Size                                                    as product_size,
-    cast(Volume as double)                                  as volume_ml,
+    try_cast(Volume as double)                              as volume_ml,   -- non-numeric volumes become null
     cast(Classification as integer)                         as classification,
     cast(VendorNo as integer)                               as vendor_id,
     trim(VendorName)                                        as vendor_name,
