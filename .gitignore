@@ -46,3 +46,7 @@ dbt_vendor/logs/
 *.duckdb
 *.duckdb.wal
 dbt_vendor/.user.yml
+
+# ---- Airflow (v2) ----
+venv-airflow/
+orchestration/airflow_home/
