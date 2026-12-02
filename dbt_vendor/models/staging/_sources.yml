@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: landing
+    description: >
+      Daily Parquet drops written by scripts/split_daily.py. Local landing/ by default;
+      set LANDING_ROOT=s3://<bucket>/landing to read the same files from S3.
+    meta:
+      external_location: "read_parquet('{{ env_var('LANDING_ROOT', '../landing') }}/{name}/*/*.parquet', hive_partitioning = true)"
+    tables:
+      - name: sales
+        description: One row per product (InventoryId) per store per day, partitioned by SalesDate.
+      - name: purchases
+        description: One row per purchase-order receipt line, partitioned by ReceivingDate.
