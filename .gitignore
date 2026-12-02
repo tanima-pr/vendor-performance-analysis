@@ -35,3 +35,6 @@ derby.log
 .pytest_cache/
 venv/
 spark/output*/
+
+# ---- v2: daily partitions (regenerate with scripts/split_daily.py) ----
+landing/
