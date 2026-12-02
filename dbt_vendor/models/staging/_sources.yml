@@ -12,3 +12,7 @@ sources:
         description: One row per product (InventoryId) per store per day, partitioned by SalesDate.
       - name: purchases
         description: One row per purchase-order receipt line, partitioned by ReceivingDate.
+      - name: prices
+        description: >
+          Dated price lists, partitioned by effective_date. Only the 2024-01-01 list is real;
+          later lists are SIMULATED by scripts/make_price_versions.py to demonstrate SCD Type 2.

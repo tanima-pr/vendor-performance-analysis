@@ -9,7 +9,7 @@ BUCKET="${1:-${S3_BUCKET:-vendor-pipeline-landing-078548899699}}"
 SRC="${2:-landing}"
 AWS="${AWS_CLI:-aws}"
 
-for table in sales purchases; do
+for table in sales purchases prices; do
   echo "Syncing ${SRC}/${table} -> s3://${BUCKET}/landing/${table}"
   "$AWS" s3 sync "${SRC}/${table}" "s3://${BUCKET}/landing/${table}" --only-show-errors
 done

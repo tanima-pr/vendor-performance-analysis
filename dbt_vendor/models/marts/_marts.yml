@@ -31,6 +31,16 @@ models:
       - name: date_day
         data_tests: [unique, not_null]
 
+  - name: dim_product_price_history
+    description: SCD Type 2 price history (one row per brand per price period). Changes after 2024-01-01 are simulated.
+    columns:
+      - name: brand_id
+        data_tests: [not_null]
+      - name: list_price
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+
   - name: fct_sales
     description: Sales fact. Grain is one product per store per day.
     columns:
