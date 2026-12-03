@@ -1,0 +1,22 @@
+name: vendor_dw
+version: "2.0.0"
+config-version: 2
+profile: vendor_dw
+
+model-paths: ["models"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+# Source files: local ../landing by default; set LANDING_ROOT to read from S3 (see models/staging/_sources.yml), e.g.
+#   LANDING_ROOT=s3://vendor-pipeline-landing-078548899699/landing dbt build
+
+models:
+  vendor_dw:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts

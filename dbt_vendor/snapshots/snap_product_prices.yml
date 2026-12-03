@@ -1,0 +1,14 @@
+snapshots:
+  - name: snap_product_prices
+    description: >
+      SCD Type 2 history of product list price and unit cost. A brand gets a new row only when its
+      price changes; dbt_valid_from is the date the new price took effect (timestamp strategy on
+      price_effective_date), and the current row has dbt_valid_to = 9999-12-31.
+      Price changes after 2024-01-01 are SIMULATED (scripts/make_price_versions.py).
+    relation: ref('stg_product_prices')
+    config:
+      schema: snapshots
+      unique_key: brand_id
+      strategy: timestamp
+      updated_at: price_effective_date
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
