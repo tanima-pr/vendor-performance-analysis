@@ -107,3 +107,20 @@ The same pipeline rebuilt in Apache Spark (PySpark + Scala, plus a Structured St
 data-quality checks, a to-the-cent reconciliation, 13 pytest tests and GitHub Actions CI.
 On the full 15.2M-row dataset it runs in 38 seconds vs ~72 minutes for the original pandas + SQLite path,
 with identical results. See [`spark/README.md`](spark/README.md).
+
+---
+
+## 🛠️ v2: Orchestrated Warehouse (Airflow + dbt + S3)
+
+The pipeline run the way production pipelines are: daily Parquet files land in **S3**, an
+**Airflow** DAG (`land_day → check_landing → dbt_build`) runs once per day with retries, and
+**dbt** loads that day into a **star schema** (2 incremental facts, 4 dimensions) with
+**SCD Type 2** price history and 32 tests, including a reconciliation that fails the run on a
+one-cent mismatch.
+
+- The full year (15.2M rows) in the warehouse matches the raw files exactly; re-running a day adds 0 rows.
+- An Airflow backfill of January 2024 ran 31 of 31 days green; a truncated file failed its run after
+  retries without reaching the warehouse.
+- CI builds it on synthetic data and checks that a broken file **fails** the build.
+
+See [`orchestration/README.md`](orchestration/README.md) for the design, the three bugs the tests caught, and how to run it.

@@ -1,0 +1,18 @@
+# No secrets here: S3 credentials come from the standard AWS chain (~/.aws, env vars).
+vendor_dw:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'vendor_dw.duckdb') }}"
+      threads: 4
+      extensions:
+        - httpfs
+        - aws
+      secrets:
+        - type: s3
+          provider: credential_chain
+          region: "{{ env_var('AWS_REGION', 'us-east-2') }}"
+          # Don't require AWS credentials up front: local builds and CI (no AWS login) read
+          # local files only. Reading s3:// without credentials still fails, at read time.
+          validation: none

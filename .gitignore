@@ -35,3 +35,18 @@ derby.log
 .pytest_cache/
 venv/
 spark/output*/
+
+# ---- v2: daily partitions (regenerate with scripts/split_daily.py) ----
+landing/
+
+# ---- dbt (v2) ----
+dbt_vendor/target/
+dbt_vendor/dbt_packages/
+dbt_vendor/logs/
+*.duckdb
+*.duckdb.wal
+dbt_vendor/.user.yml
+
+# ---- Airflow (v2) ----
+venv-airflow/
+orchestration/airflow_home/

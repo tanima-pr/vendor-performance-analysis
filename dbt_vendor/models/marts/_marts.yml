@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: dim_vendor
+    description: One row per vendor.
+    columns:
+      - name: vendor_id
+        data_tests: [unique, not_null]
+      - name: vendor_name
+        data_tests: [not_null]
+
+  - name: dim_product
+    description: One row per brand (product).
+    columns:
+      - name: brand_id
+        data_tests: [unique, not_null]
+      - name: product_description
+        data_tests: [not_null]
+
+  - name: dim_store
+    description: One row per store.
+    columns:
+      - name: store_id
+        data_tests: [unique, not_null]
+      - name: store_city
+        data_tests: [not_null]
+
+  - name: dim_date
+    description: One row per calendar day covering every date the facts reference.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_product_price_history
+    description: SCD Type 2 price history (one row per brand per price period). Changes after 2024-01-01 are simulated.
+    columns:
+      - name: brand_id
+        data_tests: [not_null]
+      - name: list_price
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+
+  - name: fct_sales
+    description: Sales fact. Grain is one product per store per day.
+    columns:
+      - name: sales_key
+        data_tests: [unique, not_null]
+      - name: sales_date
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: store_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_store'), field: store_id}}
+      - name: brand_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product'), field: brand_id}}
+      - name: vendor_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_vendor'), field: vendor_id}}
+      - name: quantity
+        data_tests: [not_null]
+
+  - name: fct_purchases
+    description: Purchases fact. Grain is one purchase-order receipt line.
+    columns:
+      - name: purchase_line_key
+        data_tests: [unique, not_null]
+      - name: receiving_date
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: store_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_store'), field: store_id}}
+      - name: brand_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product'), field: brand_id}}
+      - name: vendor_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_vendor'), field: vendor_id}}
