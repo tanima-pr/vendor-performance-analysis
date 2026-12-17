@@ -70,6 +70,29 @@ aws dynamodb scan --table-name $TABLE --region us-east-2 --output table
 aws s3 rm s3://$BUCKET/landing/sales/lambda-test.parquet
 ```
 
+## Deployed run (December 16, 2026)
+
+Deployed with `aws/deploy.sh` from CloudShell in `us-east-2`; the stack reached `CREATE_COMPLETE`.
+Then the two uploads from **Try it** were made, and the results table was read back:
+
+```bash
+aws dynamodb scan --table-name $TABLE --region us-east-2 --no-cli-pager \
+  --query "Items[].[checked_at.S, file_key.S, status.S, row_count.N, reason.S]" --output text
+```
+
+| Checked (UTC) | File | Status | Rows | Reason |
+|---|---|---|---|---|
+| 2026-12-17 02:27:29 | `landing/sales/lambda-test.parquet` | BAD | | Path is not `<table>/load_date=YYYY-MM-DD/<file>.parquet` |
+| 2026-12-17 02:28:30 | `landing/sales/lambda-test.parquet` | BAD | | Path is not `<table>/load_date=YYYY-MM-DD/<file>.parquet` |
+| 2026-12-17 02:28:31 | `landing/sales/load_date=2024-01-01/part-000.parquet` | OK | 24,282 | |
+
+What this shows:
+
+- Each upload to S3 reached the Lambda through EventBridge and was recorded in DynamoDB, with no server running.
+- The bad file was uploaded twice. Each upload has its own S3 `sequencer`, so the second one was checked
+  again rather than skipped as a duplicate event.
+- The real Parquet file passed with its row count, read by the same logic as the Airflow check.
+
 ## Test locally
 
 ```bash
