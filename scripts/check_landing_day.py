@@ -14,6 +14,19 @@ import duckdb
 TABLES = ["sales", "purchases"]
 
 
+def count_rows(con, root, table, day):
+    """(files, rows) in one table's partition for one day. Raises duckdb.Error if a file is unreadable.
+
+    Shared with the Lambda version of this check (aws/handler.py).
+    """
+    pattern = f"{root}/{table}/load_date={day}/*.parquet"
+    files = con.sql(f"select file from glob('{pattern}')").fetchall()
+    if not files:
+        return 0, 0
+    rows = con.sql(f"select count(*) from read_parquet('{pattern}')").fetchall()[0][0]
+    return len(files), rows
+
+
 def main(day, root, region):
     con = duckdb.connect()
     if root.startswith("s3://"):
@@ -22,13 +35,10 @@ def main(day, root, region):
 
     found = {}
     for table in TABLES:
-        files = con.sql(f"select file from glob('{root}/{table}/load_date={day}/*.parquet')").fetchall()
-        if not files:
-            found[table] = 0
-            continue
-        rows = con.sql(f"select count(*) from read_parquet('{root}/{table}/load_date={day}/*.parquet')").fetchall()[0][0]
+        files, rows = count_rows(con, root, table, day)
         found[table] = rows
-        print(f"{table:<10} {day}: {len(files)} file(s), {rows:,} rows")
+        if files:
+            print(f"{table:<10} {day}: {files} file(s), {rows:,} rows")
 
     if not any(found.values()):
         print(f"No files for {day} in {root}; nothing to load.")

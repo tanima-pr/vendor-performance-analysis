@@ -1,0 +1,2 @@
+# Packaged into the Lambda (boto3 is already in the Lambda runtime). Keep in step with requirements-dbt.txt.
+duckdb==2.0.1

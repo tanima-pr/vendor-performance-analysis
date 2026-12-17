@@ -8,6 +8,7 @@ name: CI
 #   4. dbt      - v2 warehouse on synthetic data: day-by-day loads, rerun adds 0 rows,
 #                 Type 2 price history, and a broken file must fail the build
 #   5. Airflow  - the DAG imports cleanly and has the expected tasks
+#   6. Lambda   - landing-check tests on a fake AWS, template lint, and the deploy package builds
 on:
   push:
     branches: [main]
@@ -87,3 +88,22 @@ jobs:
           assert dag.max_active_runs == 1
           print("vendor_pipeline OK:", dag.task_ids)
           EOF
+
+  lambda-landing-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"   # same as the Lambda runtime
+          cache: pip
+          cache-dependency-path: aws/requirements*.txt
+      - name: Install dependencies
+        run: pip install -r aws/requirements-dev.txt
+      - name: Tests (moto, no AWS account needed)
+        run: pytest -q aws/tests
+      - name: Lint the CloudFormation template
+        run: cfn-lint --ignore-checks W3002 -- aws/template.yml   # W3002: deploy.sh runs "package"
+      - name: Build the Lambda package
+        run: aws/deploy.sh --build-only
