@@ -18,11 +18,8 @@ __pycache__/
 # ---- macOS ----
 .DS_Store
 
-# ---- Claude's earlier auto-generated reference version (not part of the project) ----
+# ---- Local reference copy (not part of the project) ----
 reference_solution/
-
-# Claude Code local settings
-.claude/
 
 # ---- Spark outputs (regenerate with the scripts in spark/) ----
 spark/output/
@@ -50,3 +47,7 @@ dbt_vendor/.user.yml
 # ---- Airflow (v2) ----
 venv-airflow/
 orchestration/airflow_home/
+
+# ---- Lambda (v3) ----
+aws/build/
+aws/packaged.yml

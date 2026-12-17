@@ -124,3 +124,11 @@ one-cent mismatch.
 - CI builds it on synthetic data and checks that a broken file **fails** the build.
 
 See [`orchestration/README.md`](orchestration/README.md) for the design, the three bugs the tests caught, and how to run it.
+
+---
+
+## ☁️ v3: Event-driven landing check (AWS Lambda)
+
+Each file is checked as soon as it lands in S3: **EventBridge** triggers a **Lambda** function that
+records the result in **DynamoDB** and sends an **SNS** alert if the file is bad. The IAM role is least
+privilege, and the stack is defined in **CloudFormation**. See [`aws/README.md`](aws/README.md).
